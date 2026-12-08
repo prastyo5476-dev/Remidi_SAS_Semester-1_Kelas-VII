@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif Remidi Sumatif Akhir Semester Ganjil Bahasa Indonesia Kelas VII - SMP Kuncup Melati</title>
+  <!-- Memuat Tailwind CSS via CDN untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              600: '#e11d48',
+              700: '#be123c',
+              800: '#9f1239',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Transisi halus untuk interaksi tombol dan kartu soal */
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .nav-pill {
+      transition: all 0.15s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen antialiased selection:bg-rose-200 selection:text-rose-900">
+  <!-- Modal Konfirmasi / Pemberitahuan (pengganti alert/confirm) -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-2">Konfirmasi</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <div id="modalActions" class="flex justify-end gap-3">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-700 text-white font-semibold text-sm hover:bg-rose-800 transition shadow-sm">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Identitas Sekolah & Informasi Ujian -->
+  <header class="bg-white border-b border-slate-200 shadow-xs sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Identitas Sekolah & Mata Pelajaran -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-rose-700 text-white flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm">
+            KM
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                SMP Kuncup Melati
+              </span>
+              <span class="text-xs font-medium text-slate-500">
+                Tahun Ajaran 2026/2027
+              </span>
+            </div>
+            <h1 class="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5">
+              Remidi Sumatif Akhir Semester Ganjil — Bahasa Indonesia Kelas VII (Tujuh)
+            </h1>
+          </div>
+        </div>
+
+        <!-- Timer & Tombol Acak Ulang -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-xs">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 3"></path>
+            </svg>
+            <span>Waktu:</span>
+            <span id="timerDisplay" class="font-mono text-amber-300">00:00</span>
+          </div>
+
+          <button
+            id="reshuffleBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            title="Acak ulang seluruh 50 soal dan mulai sesi baru"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Acak Ulang (Sesi Baru)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris Input Identitas Siswa & Statistik Ringkas -->
+      <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
+        <div>
+          <label for="studentName" class="sr-only">Nama Siswa</label>
+          <input
+            id="studentName"
+            type="text"
+            placeholder="Nama Siswa (Opsional)"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-600 transition"
+          />
+        </div>
+        <div>
+          <label for="studentNumber" class="sr-only">No. Absen</label>
+          <input
+            id="studentNumber"
+            type="text"
+            placeholder="No. Absen (Opsional)"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-600 transition"
+          />
+        </div>
+        <div class="text-xs sm:text-sm text-slate-600 flex items-center justify-between sm:justify-start gap-3 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+          <span>Terjawab: <strong id="answeredCount" class="text-emerald-700">0</strong>/50</span>
+          <span class="text-slate-300">|</span>
+          <span>Ragu: <strong id="doubtCount" class="text-amber-600">0</strong></span>
+        </div>
+        <div class="flex justify-end">
+          <button
+            id="finishTopBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 active:bg-rose-900 text-white text-sm font-bold shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Selesai &amp; Lihat Nilai</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Banner Info Acak Otomatis -->
+    <div id="shuffleBanner" class="mb-5 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+        <span>
+          Urutan <strong>50 soal</strong> diacak otomatis setiap membuka/memuat ulang halaman (sesi ke-<strong id="sessionCounter">1</strong>). Setiap soal sudah dilengkapi teks bacaan/stimulus mandiri.
+        </span>
+      </div>
+      <span id="shuffleTimestamp" class="text-rose-700/80 font-medium shrink-0"></span>
+    </div>
+
+    <!-- Mode Pengerjaan Kuis -->
+    <div id="quizWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Kolom Kiri: Kartu Soal Aktif (8 kolom di layar besar) -->
+      <section class="lg:col-span-8 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+        <!-- Bagian Atas Kartu Soal -->
+        <div class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="questionNumberBadge" class="px-3 py-1 rounded-xl bg-rose-700 text-white text-sm font-bold">
+              Soal 1 dari 50
+            </span>
+            <span id="originalRefBadge" class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+              Bank Soal #1
+            </span>
+          </div>
+
+          <button
+            id="toggleDoubtBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+            </svg>
+            <span id="doubtBtnLabel">Tandai Ragu-ragu</span>
+          </button>
+        </div>
+
+        <!-- Isi Stimulus & Pertanyaan -->
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- Kotak Stimulus / Teks Bacaan -->
+          <div id="stimulusBox" class="hidden rounded-2xl bg-slate-50 border-l-4 border-rose-600 p-4 sm:p-5 text-slate-700 text-sm sm:text-base leading-relaxed">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">
+              Teks / Cuplikan / Prosedur
+            </div>
+            <div id="stimulusContent" class="whitespace-pre-line"></div>
+          </div>
+
+          <!-- Teks Pertanyaan -->
+          <div>
+            <h2 id="questionText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></h2>
+          </div>
+
+          <!-- Pilihan Ganda A, B, C, D -->
+          <div id="optionsContainer" class="space-y-3"></div>
+
+          <!-- Tombol Navigasi Bawah Kartu Soal -->
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button
+              id="prevBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-sm font-semibold transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+
+            <button
+              id="clearAnswerBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+            >
+              Hapus Pilihan
+            </button>
+
+            <button
+              id="nextBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-40 disabled:pointer-events-none text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              <span>Berikutnya</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Panel Nomor Soal 1-50 (4 kolom di layar besar) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-xs border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900">Panel Nomor Soal (1–50)</h3>
+          <span class="text-xs text-slate-500">Klik nomor untuk lompat</span>
+        </div>
+
+        <!-- Legenda Status Nomor -->
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-700 inline-block"></span>
+            <span>Soal Aktif</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block"></span>
+            <span>Sudah Dijawab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-amber-400 inline-block"></span>
+            <span>Ragu-ragu</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-white border border-slate-300 inline-block"></span>
+            <span>Belum Dijawab</span>
+          </div>
+        </div>
+
+        <!-- Grid 50 Tombol Nomor -->
+        <div id="questionNavGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2"></div>
+
+        <!-- Tombol Selesai di Panel Samping -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <button
+            id="finishSideBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-xs transition cursor-pointer"
+          >
+            Selesai &amp; Lihat Nilai
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mode Evaluasi & Hasil Akhir (Tersembunyi hingga tombol Selesai diklik) -->
+    <section id="resultSection" class="hidden space-y-6">
+      <!-- Ringkasan Nilai -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-slate-200">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">
+              Rekap Hasil Evaluasi
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Hasil Remidi Sumatif Akhir Semester Ganjil</h2>
+            <p id="studentSummaryText" class="text-sm text-slate-600 mt-1">
+              Peserta: <strong id="summaryName">Siswa</strong> • No. Absen: <strong id="summaryNumber">-</strong> • Durasi: <strong id="summaryDuration">00:00</strong>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button
+              id="backToReviewBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer"
+            >
+              Kembali ke Kuis
+            </button>
+            <button
+              id="newSessionFromResultBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-bold shadow-xs transition cursor-pointer"
+            >
+              Acak Ulang (Sesi Baru)
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Statistik Nilai -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-center">
+            <div class="text-xs font-semibold text-rose-700 uppercase">Skor Akhir</div>
+            <div id="finalScoreDisplay" class="text-3xl sm:text-4xl font-extrabold text-rose-800 mt-1">0</div>
+            <div class="text-xs text-rose-600 mt-0.5">Skala 0 – 100</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center">
+            <div class="text-xs font-semibold text-emerald-700 uppercase">Jawaban Benar</div>
+            <div id="correctCountDisplay" class="text-3xl sm:text-4xl font-extrabold text-emerald-700 mt-1">0</div>
+            <div class="text-xs text-emerald-600 mt-0.5">dari 50 soal</div>
+          </div>
+          <div class="rounded-2xl bg-red-50 border border-red-200 p-4 text-center">
+            <div class="text-xs font-semibold text-red-700 uppercase">Jawaban Salah</div>
+            <div id="wrongCountDisplay" class="text-3xl sm:text-4xl font-extrabold text-red-700 mt-1">0</div>
+            <div class="text-xs text-red-600 mt-0.5">dari 50 soal</div>
+          </div>
+          <div class="rounded-2xl bg-slate-100 border border-slate-200 p-4 text-center">
+            <div class="text-xs font-semibold text-slate-600 uppercase">Tidak Dijawab</div>
+            <div id="unansweredCountDisplay" class="text-3xl sm:text-4xl font-extrabold text-slate-700 mt-1">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">dari 50 soal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pembahasan & Kunci Jawaban Per Soal -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Pembahasan &amp; Kunci Jawaban</h3>
+            <p class="text-sm text-slate-500">Menampilkan urutan nomor soal pada sesi ini beserta jawaban Anda dan kunci jawaban yang benar.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" data-filter="all" class="filter-review-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">
+              Semua (50)
+            </button>
+            <button type="button" data-filter="wrong" class="filter-review-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+              Salah / Kosong
+            </button>
+            <button type="button" data-filter="correct" class="filter-review-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+              Benar
+            </button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Bank data lengkap 50 butir soal Pilihan Ganda Bahasa Indonesia Kelas VII SMP Kuncup Melati.
+     * Setiap soal memiliki stimulus mandiri agar tetap jelas ketika diacak urutannya.
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        stimulus: "(1) Angklung merupakan warisan seni tradisional Indonesia. (2) Sebagai warisan seni yang sangat berharga, kita hendaknya belajar memainkan angklung. (3) Begini cara memainkan angklung.",
+        question: "Cuplikan teks di atas merupakan bagian dari suatu prosedur ditandai dengan kalimat....",
+        options: { A: "(1)", B: "(2)", C: "(3)", D: "(1), (3)" },
+        answer: "C",
+        explanation: "Kalimat (3) 'Begini cara memainkan angklung.' berfungsi sebagai pengantar/tujuan ke arah langkah-langkah prosedur."
+      },
+      {
+        id: 2,
+        stimulus: "(1) Angklung merupakan warisan seni tradisional Indonesia. (2) Sebagai warisan seni yang sangat berharga, kita hendaknya belajar memainkan angklung. (3) Begini cara memainkan angklung.",
+        question: "Kalimat yang bernada persuasif dinyatakan dengan kalimat....",
+        options: { A: "(1)", B: "(2)", C: "(3)", D: "(1), (3)" },
+        answer: "B",
+        explanation: "Kalimat (2) mengandung ajakan/anjuran halus melalui kata 'hendaknya' agar pembaca belajar memainkan angklung."
+      },
+      {
+        id: 3,
+        stimulus: "Pegang ujung tabung dasar angklung (horizontal) dengan tangan kanan dan getarkan dengan getaran ke kiri dan ke kanan dengan posisi angklung tetap tegak (horizontal), tidak miring.",
+        question: "Cuplikan tersebut berkenaan dengan ....",
+        options: {
+          A: "cara memegang angklung dasar",
+          B: "cara menggetarkan tabung horizontal",
+          C: "cara menyuarakan angklung",
+          D: "cara menyaringkan angklung"
+        },
+        answer: "C",
+        explanation: "Teks menjelaskan teknik memegang dan menggetarkan angklung secara tepat agar menghasilkan bunyi/suara yang benar."
+      },
+      {
+        id: 4,
+        stimulus: "Pegang ujung tabung dasar angklung (horizontal) dengan tangan kanan dan getarkan dengan getaran ke kiri dan ke kanan dengan posisi angklung tetap tegak (horizontal), tidak miring.",
+        question: "Kata baru yang memerlukan pemaknaan khusus adalah....",
+        options: { A: "angklung", B: "horizontal", C: "getarkan", D: "posisi" },
+        answer: "B",
+        explanation: "Kata 'horizontal' (mendatar/sejajar garis datar) merupakan istilah/kata khusus dalam menjelaskan arah tabung angklung."
+      },
+      {
+        id: 5,
+        stimulus: "Tari tortor merupakan salah satu tari tradisional dari Sumatera Utara. Cara menarikannya cukup sederhana dengan gerakan tangan dan kaki jinjit-jinjit. Gerakan salah satu jenis tari tortor dilakukan sebagai berikut.",
+        question: "Cuplikan di atas berkenaan dengan ....",
+        options: {
+          A: "cara menari tradisional",
+          B: "cara menari tortor",
+          C: "cara menggerakkan tangan",
+          D: "cara menggerakkan kaki dengan jinjit"
+        },
+        answer: "B",
+        explanation: "Cuplikan memperkenalkan tari tortor dari Sumatera Utara dan mengantar pada cara menarikannya."
+      },
+      {
+        id: 6,
+        stimulus: "Tari tortor merupakan salah satu tari tradisional dari Sumatera Utara. Cara menarikannya cukup sederhana dengan gerakan tangan dan kaki jinjit-jinjit. Gerakan salah satu jenis tari tortor dilakukan sebagai berikut.",
+        question: "Kata teknis yang harus dipahami di dalam cuplikan itu adalah ....",
+        options: { A: "Gerakan", B: "Tangan", C: "Jinjit", D: "Jenis" },
+        answer: "C",
+        explanation: "Istilah 'jinjit' merujuk pada gerakan menumpu pada ujung jari kaki dalam gerak tari."
+      },
+      {
+        id: 7,
+        stimulus: "- Tangkupkan kedua telapak tangan di depan pinggang kanan. Ujung ibu jari saling menyentuh agar suara angklung rata dan nyaring.\n- Gerakkan kedua telapak tangan perlahan ke arah kiri. Ujung-ujung jari juga ikut digerakkan perlahan.\n- Ganti gerakkan kedua telapak tangan perlahan ke arah kanan.",
+        question: "Petunjuk tersebut berkenaan dengan gerakan.......",
+        options: { A: "telapak tangan", B: "pinggang", C: "ibu jari", D: "tubuh" },
+        answer: "A",
+        explanation: "Seluruh langkah berfokus pada pengaturan dan penggerakan kedua telapak tangan ke kiri dan ke kanan."
+      },
+      {
+        id: 8,
+        stimulus: "- Tangkupkan kedua telapak tangan di depan pinggang kanan. Ujung ibu jari saling menyentuh agar suara angklung rata dan nyaring.\n- Gerakkan kedua telapak tangan perlahan ke arah kiri. Ujung-ujung jari juga ikut digerakkan perlahan.\n- Ganti gerakkan kedua telapak tangan perlahan ke arah kanan.",
+        question: "Fokus petunjuk tersebut tertuju pada kegiatan ....",
+        options: { A: "Penggerakan", B: "Perlahan", C: "Penyentuhan", D: "Pengarahan" },
+        answer: "A",
+        explanation: "Inti petunjuk adalah menggerakkan kedua telapak tangan secara bergantian ke arah kiri dan kanan."
+      },
+      {
+        id: 9,
+        stimulus: "- Ambil 5 potong akar kelapa hijau masing-masing 4 cm.\n- Tumbuk kasar bersama 10 butir biji teratai.\n- Tambahkan 600 cc air ke dalam hasil tumbukan.\n- Rebus semuanya dengan anco yang telah dibuang bijinya sehingga air tersisa 300cc.\n- Minum selagi hangat.",
+        question: "Bahan yang tidak termasuk dalam petunjuk tersebut adalah......",
+        options: { A: "akar kelapa", B: "teratai", C: "air", D: "anco" },
+        answer: "A",
+        explanation: "Bahan yang disebut adalah akar kelapa hijau, biji teratai, air, dan anco; 'akar kelapa' (tanpa keterangan hijau) bukan frasa bahan pada teks."
+      },
+      {
+        id: 10,
+        stimulus: "- Ambil 5 potong akar kelapa hijau masing-masing 4 cm.\n- Tumbuk kasar bersama 10 butir biji teratai.\n- Tambahkan 600 cc air ke dalam hasil tumbukan.\n- Rebus semuanya dengan anco yang telah dibuang bijinya sehingga air tersisa 300cc.\n- Minum selagi hangat.",
+        question: "Kegiatan yang harus kita lakukan adalah....",
+        options: { A: "Menumbuk", B: "Menghidangkan", C: "Memasak", D: "Menghangatkan" },
+        answer: "C",
+        explanation: "Rangkaian menumbuk, mencampur air, dan merebus bahan hingga menyusut merupakan kegiatan memasak/meramu ramuan."
+      },
+      {
+        id: 11,
+        stimulus: "Perlu belajar mematikan komputer secara benar sehingga tidak cepat rusak dan berdampak negatif. Untuk mematikan komputer ada beberapa tahap yang harus diperhatikan.",
+        question: "Cuplikan tersebut berkenaan dengan ....",
+        options: {
+          A: "cara belajar computer",
+          B: "cara memainkan computer",
+          C: "cara mematikan computer",
+          D: "cara memelihara computer"
+        },
+        answer: "C",
+        explanation: "Cuplikan secara jelas membahas pentingnya mematikan komputer dengan benar dan tahapan yang harus diperhatikan."
+      },
+      {
+        id: 12,
+        stimulus: "Perlu belajar mematikan komputer secara benar sehingga tidak cepat rusak dan berdampak negatif. Untuk mematikan komputer ada beberapa tahap yang harus diperhatikan.",
+        question: "Pernyataan yang bersifat persuasive diwakili oleh kata ....",
+        options: { A: "Mematikan", B: "Harus", C: "Berdampak", D: "Negative" },
+        answer: "B",
+        explanation: "Kata 'harus' menyatakan keharusan/anjuran kuat yang bersifat persuasif dalam teks prosedur."
+      },
+      {
+        id: 13,
+        stimulus: "- Siapkan kain mori/sutra kemudian buatlah motif di atas kain tersebut dengan menggunakan pensil.\n- Setelah motif selesai dibuat, sampirkan atau letakkan kain pada gawangan dengan posisi melebar supaya mudah dibatik.\n- Panaskan malam/lilin ke dalam wajan dengan api kecil sampai malam/in mencair sempurna. Untuk menjaga agar suhu kompor/anglo stabil biarkan api tetap menyala kecil.",
+        question: "Alat yang diperlukan untuk melakukan petunjuk itu adalah....",
+        options: { A: "Sutra", B: "wajan", C: "api", D: "batik" },
+        answer: "B",
+        explanation: "Wajan (selain pensil, gawangan, dan kompor/anglo) merupakan alat untuk memanaskan malam/lilin."
+      },
+      {
+        id: 14,
+        stimulus: "- Siapkan kain mori/sutra kemudian buatlah motif di atas kain tersebut dengan menggunakan pensil.\n- Setelah motif selesai dibuat, sampirkan atau letakkan kain pada gawangan dengan posisi melebar supaya mudah dibatik.\n- Panaskan malam/lilin ke dalam wajan dengan api kecil sampai malam/in mencair sempurna. Untuk menjaga agar suhu kompor/anglo stabil biarkan api tetap menyala kecil.",
+        question: "Kata yang tidak termasuk kata kerja kegiatan di dalam langkah-langkah di atas adalah ....",
+        options: { A: "Menggunakan", B: "membuat", C: "meletakkan", D: "mencair" },
+        answer: "D",
+        explanation: "Kata 'mencair' menyatakan proses/keadaan benda yang berubah menjadi cair, bukan tindakan sengaja oleh pelaku."
+      },
+      {
+        id: 15,
+        stimulus: "Setelah semua motif yang tidak ingin diberi warna tertutup oleh malam/lilin celupkan kainnya ke dalam larutan pewarna. Proses ini merupakan pewarnaan pertama pada bagian yang tidak tertutup oleh malam. Sebaiknya, pencelupan dimulai dengan warna-warna muda dilanjutkan dengan warna lebih tua atau gelap pada tahap berikutnya.",
+        question: "Cuplikan tersebut menjelaskan proses ....",
+        options: { A: "pewarnaan", B: "pencelupan", C: "membatik", D: "pelarutan" },
+        answer: "B",
+        explanation: "Cuplikan menguraikan tahap pencelupan kain ke larutan pewarna mulai dari warna muda hingga warna lebih tua/gelap."
+      },
+      {
+        id: 16,
+        stimulus: "Setelah semua motif yang tidak ingin diberi warna tertutup oleh malam/lilin celupkan kainnya ke dalam larutan pewarna. Proses ini merupakan pewarnaan pertama pada bagian yang tidak tertutup oleh malam. Sebaiknya, pencelupan dimulai dengan warna-warna muda dilanjutkan dengan warna lebih tua atau gelap pada tahap berikutnya.",
+        question: "Kegiatan utama dalam kutipan itu adalah ....",
+        options: { A: "Menutup", B: "Mencelup", C: "Mewarnai", D: "Melarutkan" },
+        answer: "B",
+        explanation: "Tindakan inti yang dijelaskan adalah mencelupkan kain ke dalam larutan pewarna."
+      },
+      {
+        id: 17,
+        stimulus: "Pembibitan adalah proses untuk mendapatkan calon individu baru dari sebuah tanaman yang ada. Dengan adanya bibit ini, tanaman baru diperoleh dari regenerasi tanaman yang ada. Ada banyak cara untuk melakukan pembibitan ini dan semuanya bergantung pada jenis dan keadaan dari tanaman tersebut. Salah satu cara yang banyak digunakan untuk pembibitan bunga mawar adalah dengan teknik setek batang. Setek batang adalah pembibitan dengan menggunakan batang dari tanaman itu sendiri. Sebelum melakukan pembibitan dengan teknik setek, persiapkanlah dan kantong plastik.",
+        question: "Pernyataan umum tersebut berkenaan dengan masalah....",
+        options: { A: "Pembibitan", B: "Tanaman", C: "bunga mawar", D: "teknik setek" },
+        answer: "A",
+        explanation: "Paragraf diawali dengan definisi dan penjelasan umum mengenai pembibitan tanaman."
+      },
+      {
+        id: 18,
+        stimulus: "Pembibitan adalah proses untuk mendapatkan calon individu baru dari sebuah tanaman yang ada. Dengan adanya bibit ini, tanaman baru diperoleh dari regenerasi tanaman yang ada. Ada banyak cara untuk melakukan pembibitan ini dan semuanya bergantung pada jenis dan keadaan dari tanaman tersebut. Salah satu cara yang banyak digunakan untuk pembibitan bunga mawar adalah dengan teknik setek batang. Setek batang adalah pembibitan dengan menggunakan batang dari tanaman itu sendiri. Sebelum melakukan pembibitan dengan teknik setek, persiapkanlah dan kantong plastik.",
+        question: "Contoh istilah dalam cuplikan tersebut ....",
+        options: { A: "Proses", B: "Cara", C: "Pembibitan", D: "Individu" },
+        answer: "C",
+        explanation: "Kata 'pembibitan' (bersama 'regenerasi' dan 'setek batang') merupakan istilah dalam bidang pertanian/botani."
+      },
+      {
+        id: 19,
+        stimulus: "Cara melakukan setek batang pada bunga mawar adalah sebagai berikut.\nPertama, ambillah batang dari bunga mawar. Batang ini dibersihkan dari daun ataupun bunga yang menempel di batang. Batang yang dipilih haruslah batang yang sudah tua. Kedua, setelah batang mawar menjadi bersih, potonglah batang dengan ukuran tertentu. Ukuran dari batang pada akhirnya adalah sekitar empat sampai dengan lima cm. Batang dipotong dengan menggunakan pisau yang tajam dan juga bersih.",
+        question: "Dalam teks prosedur, cuplikan tersebut termasuk bagian ....",
+        options: {
+          A: "pernyataan umum",
+          B: "prosedur",
+          C: "langkah-langkah",
+          D: "cara"
+        },
+        answer: "C",
+        explanation: "Cuplikan menyajikan tahapan berurutan ('Pertama... Kedua...') sehingga termasuk bagian langkah-langkah."
+      },
+      {
+        id: 20,
+        stimulus: "Cara melakukan setek batang pada bunga mawar adalah sebagai berikut.\nPertama, ambillah batang dari bunga mawar. Batang ini dibersihkan dari daun ataupun bunga yang menempel di batang. Batang yang dipilih haruslah batang yang sudah tua. Kedua, setelah batang mawar menjadi bersih, potonglah batang dengan ukuran tertentu. Ukuran dari batang pada akhirnya adalah sekitar empat sampai dengan lima cm. Batang dipotong dengan menggunakan pisau yang tajam dan juga bersih.",
+        question: "Contoh kata kerja imperatif adalah ....",
+        options: { A: "Melakukan", B: "Adalah", C: "Ambillah", D: "Menjadi" },
+        answer: "C",
+        explanation: "Kata 'ambillah' mendapat partikel -lah yang membentuk kata kerja imperatif (perintah)."
+      },
+      {
+        id: 21,
+        stimulus: "(1) Panaskan air gula sampai membentuk karamel dan dinginkan.\n(2) Masukkan tepung peras ke dalam mangkuk dan tuangkan gula yang sudah didinginkan tadi.\n(3) Aduk sampai merata.\n(4) Jika masih sangat keras saat mengaduknya tambahkan santan sampai adukannya mengental sempurna.",
+        question: "Kalimat yang tidak menggunakan keterangan cara ditunjukkan nomor ....",
+        options: { A: "(1)", B: "(2)", C: "(3)", D: "(4)" },
+        answer: "B",
+        explanation: "Kalimat (2) menyatakan tujuan/tempat ('ke dalam mangkuk'), sedangkan kalimat (3) memiliki keterangan cara 'sampai merata'."
+      },
+      {
+        id: 22,
+        stimulus: "(1) Panaskan air gula sampai membentuk karamel dan dinginkan.\n(2) Masukkan tepung peras ke dalam mangkuk dan tuangkan gula yang sudah didinginkan tadi.\n(3) Aduk sampai merata.\n(4) Jika masih sangat keras saat mengaduknya tambahkan santan sampai adukannya mengental sempurna.",
+        question: "Berikut yang bukan kata kerja imperatif adalah ....",
+        options: { A: "Panaskan", B: "Masukkan", C: "Merata", D: "Tambahkan" },
+        answer: "C",
+        explanation: "Kata 'merata' adalah adjektiva/kata keadaan, sedangkan panaskan, masukkan, dan tambahkan adalah verba imperatif."
+      },
+      {
+        id: 23,
+        stimulus: "Ikat rambut biasanya digunakan oleh anak perempuan, baik untuk kuncir maupun untuk bando. Ikat rambut dibuat bukan sekedar untuk mengikat, melainkan juga ada unsur penghiasnya. Oleh karena itu, pembuatannya harus dilakukan dengan kreatif. Untuk membuat ikat rambut, caranya gampang sekali.",
+        question: "Dalam teks prosedur, cuplikan tersebut termasuk bagian....",
+        options: {
+          A: "deskripsi umum",
+          B: "umum",
+          C: "deskripsi bagian",
+          D: "langkah-langkah"
+        },
+        answer: "A",
+        explanation: "Cuplikan memaparkan gambaran umum fungsi ikat rambut dan pengantar kemudahan pembuatannya."
+      },
+      {
+        id: 24,
+        stimulus: "Ikat rambut biasanya digunakan oleh anak perempuan, baik untuk kuncir maupun untuk bando. Ikat rambut dibuat bukan sekedar untuk mengikat, melainkan juga ada unsur penghiasnya. Oleh karena itu, pembuatannya harus dilakukan dengan kreatif. Untuk membuat ikat rambut, caranya gampang sekali.",
+        question: "Cuplikan tersebut mengarah pada petunjuk tentang ....",
+        options: {
+          A: "memelihara rambut",
+          B: "mengikat rambut",
+          C: "menghias rambut",
+          D: "merapikan rambut"
+        },
+        answer: "C",
+        explanation: "Teks menekankan bahwa ikat rambut memiliki unsur penghias yang dibuat secara kreatif."
+      },
+      {
+        id: 25,
+        stimulus: "Ikat rambut biasanya digunakan oleh anak perempuan, baik untuk kuncir maupun untuk bando. Ikat rambut dibuat bukan sekedar untuk mengikat, melainkan juga ada unsur penghiasnya. Oleh karena itu, pembuatannya harus dilakukan dengan kreatif. Untuk membuat ikat rambut, caranya gampang sekali.",
+        question: "Contoh kata teknis dalam cuplikan tersebut adalah ....",
+        options: { A: "Kuncir", B: "Ikat", C: "Rambut", D: "Kreatif" },
+        answer: "A",
+        explanation: "Kata 'kuncir' merujuk pada istilah ikatan rambut tertentu dalam konteks penataan rambut."
+      },
+      {
+        id: 26,
+        stimulus: "(1) Siapkan pensil yang cukup panjang. Buatlah simpul kepala dengan bantuan pensil tersebut.\n(2) Buatlah simpul datar.\n(3) Lakukan sampai seluruh tali menjadi jalinan simpul, Buatlah variasi agar simpul tidak monoton. Jika perlu, gunakan tambahan aksesoris lain.\n(4) Ikat rambut siap digunakan.",
+        question: "Bagian petunjuk yang tidak mengandung langkah-langkah ditandai nomor ....",
+        options: { A: "(1)", B: "(2)", C: "(3)", D: "(4)" },
+        answer: "D",
+        explanation: "Kalimat (4) menyatakan kondisi akhir/hasil jadi ('Ikat rambut siap digunakan'), bukan tindakan langkah kerja."
+      },
+      {
+        id: 27,
+        stimulus: "(1) Siapkan pensil yang cukup panjang. Buatlah simpul kepala dengan bantuan pensil tersebut.\n(2) Buatlah simpul datar.\n(3) Lakukan sampai seluruh tali menjadi jalinan simpul, Buatlah variasi agar simpul tidak monoton. Jika perlu, gunakan tambahan aksesoris lain.\n(4) Ikat rambut siap digunakan.",
+        question: "Kalimat yang menggunakan keterangan syarat ditandai nomor ....",
+        options: { A: "(1)", B: "(2)", C: "(3)", D: "(4)" },
+        answer: "C",
+        explanation: "Kalimat (3) memuat klausa bersyarat 'Jika perlu, gunakan tambahan aksesoris lain.'"
+      },
+      {
+        id: 28,
+        stimulus: "- Siapkan wajan dan tuangkan minyak goreng secukupnya, lalu panaskan dengan api sedang.\n- Setelah minyak panas, masukkan bawang merah, bawang putih, dan cabai hingga matang dan menimbulkan bau harum.\n- Masukkan bahan pelengkap sesuai dengan selera Anda.\n- Aduk hingga merata dan matang.\n- Masukkan telur dan orak-arik hingga matang.",
+        question: "Cuplikan tersebut berkenaan dengan petunjuk....",
+        options: {
+          A: "menuangkan minyak goreng",
+          B: "menggoreng telur",
+          C: "menyayur bahan makanan",
+          D: "memasak-memasak"
+        },
+        answer: "D",
+        explanation: "Langkah menumis bumbu, menambah pelengkap, mengaduk, dan mengorak-arik telur menggambarkan aktivitas memasak."
+      },
+      {
+        id: 29,
+        stimulus: "- Siapkan wajan dan tuangkan minyak goreng secukupnya, lalu panaskan dengan api sedang.\n- Setelah minyak panas, masukkan bawang merah, bawang putih, dan cabai hingga matang dan menimbulkan bau harum.\n- Masukkan bahan pelengkap sesuai dengan selera Anda.\n- Aduk hingga merata dan matang.\n- Masukkan telur dan orak-arik hingga matang.",
+        question: "Konjungsi temporal dalam cuplikan tersebut adalah.....",
+        options: { A: "setelah", B: "lalu", C: "hingga", D: "dan" },
+        answer: "A",
+        explanation: "Kata 'setelah' (dan 'lalu') merupakan konjungsi temporal yang menandai urutan waktu."
+      },
+      {
+        id: 30,
+        stimulus: "(1) Ketiga, setelah batang dipotong, tanamlah batang tersebut di media tanah. (2) Hal ini dilakukan dengan memasukkan batang ke dalam tanah yang telah dimasukkan ke kantong plastik. (3) Lalu, tancapkan persis di tengah dari kantong plastic.",
+        question: "Kalimat yang menggunakan kata berpartikel ditandai nomor .....",
+        options: { A: "(1)", B: "(2)", C: "(3)", D: "(1), (2)" },
+        answer: "A",
+        explanation: "Kalimat (1) memuat kata 'tanamlah' yang menggunakan partikel -lah."
+      },
+      {
+        id: 31,
+        stimulus: "(1) Batang yang telah ditanam harus dalam keadaan lembap atau basah dan berada di tempat yang teduh. (2) Untuk itu, siramlah tanaman mawar tersebut. (3) Hal yang tidak boleh dilakukan adalah pemberian pupuk. (4) Hal ini tetap dilakukan sampai tanaman dalam keadaan siap untuk dipindahkan.",
+        question: "Kalimat yang berisi larangan ditandai nomor....",
+        options: { A: "(1)", B: "(3)", C: "(2)", D: "(4)" },
+        answer: "B",
+        explanation: "Kalimat (3) menyatakan hal yang tidak boleh dilakukan ('tidak boleh dilakukan adalah pemberian pupuk')."
+      },
+      {
+        id: 32,
+        stimulus: "(1) Campurkan dengan santan dan tepung beras.\n(2) Celupkan cetakan kembang goyang ke dalam adonan, kemudian celupkan ke dalam minyak panas.\n(3) Kocok telur bersama gula sampai gula hancur.\n(4) Aduk adonan hingga licin.\n(5) Goreng sampai matang.",
+        question: "Untuk membuat teks prosedur yang baik, kalimat-kalimat tersebut harus disusun dengan urutan nomor....",
+        options: {
+          A: "(1), (2), (3), (4), (5)",
+          B: "(1), (3), (2), (4), (5)",
+          C: "(3), (4), (1), (2), (5)",
+          D: "(1), (4), (2), (5), (3)"
+        },
+        answer: "C",
+        explanation: "Urutan logis: mengocok telur & gula (3), mengaduk adonan hingga licin (4), mencampur santan & tepung beras (1), mencelupkan cetakan ke adonan lalu minyak panas (2), dan menggoreng sampai matang (5)."
+      },
+      {
+        id: 33,
+        stimulus: "Prosedur Pengajuan Kartu Perpustakaan:\n1. Ambil formulir pendaftaran di meja petugas.\n2. Isi data diri dengan lengkap dan benar (nama, kelas, alamat).\n3. Lampirkan fotokopi kartu pelajar atau surat keterangan siswa aktif.\n4. Serahkan formulir yang sudah diisi dan lampiran kepada petugas.\n5. Petugas akan memverifikasi data.\n6. Tunggu pemanggilan untuk sesi foto.\n7. Kartu anggota siap dicetak dan diambil.",
+        question: "Manakah pernyataan yang benar terkait langkah-langkah dalam teks prosedur kompleks tersebut?",
+        options: {
+          A: "Petugas harus memverifikasi data sebelum siswa mengisi formulir.",
+          B: "Langkah pertama dalam prosedur ini adalah melakukan sesi foto.",
+          C: "Setelah verifikasi data, langkah selanjutnya adalah menunggu pemanggilan untuk sesi foto.",
+          D: "Kartu anggota dapat langsung diambil tanpa perlu verifikasi data oleh petugas."
+        },
+        answer: "C",
+        explanation: "Berdasarkan urutan langkah ke-5 dan ke-6, setelah petugas memverifikasi data, tahap berikutnya adalah menunggu pemanggilan sesi foto."
+      },
+      {
+        id: 34,
+        stimulus: "Prosedur Pemasangan Tenda Kemah Sederhana:\nAni dan teman-temannya sedang mengikuti kegiatan kemah dan harus memasang tenda. Langkah-langkah yang mereka ikuti adalah:\n1. Siapkan semua perlengkapan (pasak, tiang, tenda, tali).\n2. Bentangkan tenda di lokasi yang rata.\n3. Pasang tiang penyangga utama (biasanya ada dua) dan tegakkan.\n4. Kaitkan tali pada tenda, lalu tancapkan pasak ke tanah dan ikat tali dengan kuat.\n5. Tarik tenda agar kencang dan tidak kendur.\n6. Rapikan bagian dalam tenda dan pasang alas jika ada.\n7. Pastikan semua bagian tenda berdiri kokoh.",
+        question: "Ciri kebahasaan berupa penggunaan kalimat perintah (imperatif) pada teks prosedur di atas ditunjukkan oleh kata....",
+        options: {
+          A: "Siapkan dan Pasang",
+          B: "Sebaiknya dan Seharusnya",
+          C: "Lalu dan Kemudian",
+          D: "Berdiri dan Kokoh"
+        },
+        answer: "A",
+        explanation: "Kata 'Siapkan' dan 'Pasang' merupakan verba imperatif yang memerintahkan tindakan."
+      },
+      {
+        id: 35,
+        stimulus: "Prosedur Mengaktifkan Mode Pesawat di Ponsel:\nSaat berada di dalam pesawat, Rina diminta untuk mengaktifkan mode pesawat pada ponselnya. Berikut adalah langkah-langkah umum:\n1. Buka menu Pengaturan/Settings.\n2. Cari opsi 'Koneksi' atau 'Jaringan & Internet'.\n3. Ketuk opsi 'Mode Pesawat' atau 'Airplane Mode'.\n4. Geser tombol (toggle) untuk mengaktifkan mode pesawat.\n5. Pastikan ikon pesawat muncul di bar notifikasi.\n6. Semua koneksi nirkabel (Wi-Fi, data seluler, Bluetooth) akan nonaktif.\n7. Selesai.",
+        question: "Berdasarkan teks prosedur di atas, pernyataan yang tepat mengenai hubungan antarlangkah adalah....",
+        options: {
+          A: "Langkah ke-6 merupakan akibat langsung dari dilakukannya langkah ke-4.",
+          B: "Urutan langkah tidak perlu diperhatikan karena mode pesawat aktif secara otomatis.",
+          C: "Langkah ke-1 dilakukan setelah ikon pesawat muncul di bar notifikasi.",
+          D: "Teks tersebut bertujuan menjelaskan kerusakan ponsel akibat jaringan seluler."
+        },
+        answer: "A",
+        explanation: "Ketika tombol mode pesawat digeser aktif (langkah ke-4), koneksi nirkabel otomatis nonaktif (langkah ke-6)."
+      },
+      {
+        id: 36,
+        stimulus: "Prosedur Membuat Kopi Susu Hangat:\nSeorang barista sedang menjelaskan cara membuat kopi susu hangat yang enak:\n1. Siapkan cangkir, bubuk kopi, gula, dan susu cair.\n2. Seduh 2 sendok teh bubuk kopi dengan 150 ml air panas (80°C).\n3. Aduk rata hingga kopi larut dan biarkan ampasnya mengendap.\n4. Tuang larutan kopi ke cangkir bersih lain, sisakan ampasnya.\n5. Tambahkan 1 sendok makan gula dan aduk.\n6. Tuang susu cair hangat perlahan sambil diaduk.\n7. Kopi susu siap dinikmati.",
+        question: "Jika dianalisis dari segi struktur teks prosedur, bagian 'Siapkan cangkir, bubuk kopi, gula, dan susu cair' termasuk ke dalam bagian....",
+        options: {
+          A: "tujuan",
+          B: "material (alat dan bahan)",
+          C: "langkah-langkah",
+          D: "penegasan ulang"
+        },
+        answer: "B",
+        explanation: "Bagian tersebut menyebutkan perlengkapan dan bahan utama (cangkir, kopi, gula, susu cair) yang digunakan."
+      },
+      {
+        id: 37,
+        stimulus: "Prosedur Mencuci Tangan yang Benar (6 Langkah WHO):\nGuru UKS menjelaskan 6 langkah mencuci tangan yang benar untuk mencegah penyebaran kuman:\n1. Basahi tangan dengan air mengalir dan tuang sabun.\n2. Gosok kedua telapak tangan.\n3. Gosok punggung tangan dan sela-sela jari (lakukan bergantian).\n4. Kunci jari-jari (punggung jari ke telapak tangan yang lain).\n5. Gosok ibu jari dan putar (lakukan bergantian).\n6. Bilas tangan dengan air mengalir hingga bersih.",
+        question: "Kaidah kebahasaan berupa kata keterangan cara (adverbia) yang ditemukan dalam teks prosedur di atas adalah....",
+        options: {
+          A: "Basahi tangan",
+          B: "Gosok kedua telapak tangan",
+          C: "dengan air mengalir",
+          D: "Kunci jari-jari"
+        },
+        answer: "C",
+        explanation: "Frasa 'dengan air mengalir' menunjukkan cara membasahi dan membilas tangan."
+      },
+      {
+        id: 38,
+        stimulus: "Prosedur Pengiriman Surat Kilat ke Luar Kota:\nSeorang petugas kantor pos menjelaskan cara mengirim surat kilat:\n1. Siapkan amplop berisi surat yang sudah dialamatkan.\n2. Datangi loket layanan pengiriman.\n3. Sampaikan kepada petugas bahwa Anda ingin mengirim surat kilat ke luar kota.\n4. Serahkan surat dan bayar biaya pengiriman yang ditentukan.\n5. Jika ingin cepat, pilih opsi layanan kilat khusus.\n6. Simpan bukti pengiriman (resi).\n7. Surat akan sampai maksimal dalam 2 hari kerja.",
+        question: "Ciri teks prosedur kompleks berupa adanya pilihan atau sublangkah yang bersifat opsional ditunjukkan pada kalimat....",
+        options: {
+          A: "Siapkan amplop berisi surat yang sudah dialamatkan.",
+          B: "Serahkan surat dan bayar biaya pengiriman yang ditentukan.",
+          C: "Jika ingin cepat, pilih opsi layanan kilat khusus.",
+          D: "Simpan bukti pengiriman (resi)."
+        },
+        answer: "C",
+        explanation: "Langkah ke-5 bersifat opsional/pilihan bersyarat apabila pengirim menginginkan pengiriman lebih cepat."
+      },
+      {
+        id: 39,
+        stimulus: "Prosedur Pendaftaran Akun Media Sosial:\nSaat mendaftar akun media sosial baru, kamu diminta mengikuti langkah-langkah ini:\n1. Unduh aplikasi dan buka.\n2. Pilih opsi 'Daftar Akun Baru'.\n3. Masukkan alamat email/nomor telepon yang aktif.\n4. Buat kata sandi yang kuat (minimal 8 karakter dengan kombinasi huruf, angka, dan simbol).\n5. Isi nama lengkap dan tanggal lahir.\n6. Verifikasi akun melalui kode yang dikirim ke email/telepon.\n7. Akun siap digunakan.",
+        question: "Urutan di atas disebut sebagai salah satu contoh teks prosedur karena....",
+        options: {
+          A: "menggunakan majas perbandingan untuk menjelaskan kesulitan pendaftaran",
+          B: "menjelaskan urutan kegiatan yang terperinci dan sistematis agar pendaftaran berhasil",
+          C: "berisi ajakan persuasif untuk membeli aplikasi media sosial berbayar",
+          D: "hanya memuat daftar alat dan bahan tanpa tahapan pengerjaan"
+        },
+        answer: "B",
+        explanation: "Teks prosedur menyajikan tahapan kegiatan yang runtut, terperinci, dan sistematis untuk mencapai tujuan tertentu."
+      },
+      {
+        id: 40,
+        stimulus: "Prosedur Penggunaan Alat Pemadam Api Ringan (APAR):\nDalam simulasi bencana, langkah-langkah menggunakan APAR yang diajarkan adalah:\n1. Tarik pin pengaman.\n2. Arahkan selang ke sumber api (bukan lidah api).\n3. Tekan tuas untuk mengeluarkan isi APAR.\n4. Sapukan selang dari sisi ke sisi hingga api padam.\n5. Jika api tidak padam, segera hubungi pemadam kebakaran.",
+        question: "Dari segi kebahasaan, kalimat yang menggunakan konjungsi syarat adalah....",
+        options: {
+          A: "Tarik pin pengaman.",
+          B: "Arahkan selang ke sumber api (bukan lidah api).",
+          C: "Sapukan selang dari sisi ke sisi hingga api padam.",
+          D: "Jika api tidak padam, segera hubungi pemadam kebakaran."
+        },
+        answer: "D",
+        explanation: "Kata 'Jika' merupakan konjungsi syarat yang menandai kondisi apabila api belum padam."
+      },
+      {
+        id: 41,
+        stimulus: "",
+        question: "Tujuan dan manfaat utama disusunnya sebuah teks prosedur adalah....",
+        options: {
+          A: "menceritakan pengalaman pribadi penulis saat melakukan suatu kegiatan",
+          B: "membantu pembaca melakukan atau membuat sesuatu secara tepat, urut, dan aman",
+          C: "memengaruhi pembaca agar membeli produk yang ditawarkan penulis",
+          D: "menggambarkan keindahan suatu tempat atau objek secara terperinci"
+        },
+        answer: "B",
+        explanation: "Teks prosedur disusun untuk memandu pembaca menjalankan langkah atau membuat sesuatu secara runtut, tepat, dan aman."
+      },
+      {
+        id: 42,
+        stimulus: "(1) Mengurangi kesalahan saat melakukan suatu pekerjaan.\n(2) Mendapatkan hasil akhir sesuai dengan yang diharapkan.\n(3) Memperpanjang alur pengerjaan agar terlihat rumit.\n(4) Menghemat waktu dan tenaga karena langkahnya sistematis.",
+        question: "Manfaat mempelajari dan mengikuti teks prosedur ditunjukkan oleh nomor....",
+        options: {
+          A: "(1), (2), dan (3)",
+          B: "(1), (2), dan (4)",
+          C: "(1), (3), dan (4)",
+          D: "(2), (3), dan (4)"
+        },
+        answer: "B",
+        explanation: "Pernyataan (1), (2), dan (4) merupakan manfaat teks prosedur; pernyataan (3) keliru karena prosedur justru menyederhanakan dan mengefisienkan kerja."
+      },
+      {
+        id: 43,
+        stimulus: "Pengembangbiakan tanaman dapat dilakukan melalui pencangkokan. Selain mudah dilakukan, pencangkokan juga murah biayanya. Pencangkokan dilakukan untuk mendapatkan keturunan yang lebih baik pada suatu tumbuhan sehingga pemanfaatannya terhadap tumbuhan tersebut lebih maksimal. Misalnya, pencangkokan pada tumbuhan mangga bisa mendapatkan buah mangga yang lebih baik daripada mangga yang tidak dicangkok. Selain itu, hasil pencangkokan memiliki masa tumbuh yang relatif lebih singkat.",
+        question: "Isi utama yang dibahas dalam cuplikan teks tersebut adalah....",
+        options: {
+          A: "cara merawat pohon mangga agar berbuah lebat sepanjang tahun",
+          B: "manfaat dan keunggulan pengembangbiakan tanaman melalui pencangkokan",
+          C: "langkah-langkah mengupas kulit batang tanaman untuk dicangkok",
+          D: "perbedaan rasa buah mangga hasil cangkokan dengan mangga biasa"
+        },
+        answer: "B",
+        explanation: "Cuplikan membahas kemudahan, biaya murah, kualitas hasil lebih baik, dan masa tumbuh lebih singkat dari pencangkokan."
+      },
+      {
+        id: 44,
+        stimulus: "Pengembangbiakan tanaman dapat dilakukan melalui pencangkokan. Selain mudah dilakukan, pencangkokan juga murah biayanya. Pencangkokan dilakukan untuk mendapatkan keturunan yang lebih baik pada suatu tumbuhan sehingga pemanfaatannya terhadap tumbuhan tersebut lebih maksimal. Misalnya, pencangkokan pada tumbuhan mangga bisa mendapatkan buah mangga yang lebih baik daripada mangga yang tidak dicangkok. Selain itu, hasil pencangkokan memiliki masa tumbuh yang relatif lebih singkat.",
+        question: "Berdasarkan cuplikan teks tersebut, salah satu keunggulan tanaman hasil pencangkokan adalah....",
+        options: {
+          A: "membutuhkan biaya perawatan yang sangat mahal",
+          B: "masa tumbuh tanaman relatif lebih singkat",
+          C: "ukuran batang pohon menjadi lebih kecil dan rapuh",
+          D: "hanya dapat diterapkan pada jenis tanaman mangga"
+        },
+        answer: "B",
+        explanation: "Kalimat terakhir cuplikan menyatakan bahwa hasil pencangkokan memiliki masa tumbuh yang relatif lebih singkat."
+      },
+      {
+        id: 45,
+        stimulus: "Untuk membuat satu rangkaian bunga, kamu hanya memerlukan sedikit bahan dengan harga murah dan mudah ditemukan. Bagi yang penasaran ingin membuat kerajinan bunga dari sedotan, kami akan membantu kamu dengan beberapa langkah pembuatan bunga sedotan, seperti berikut.\nPembuatan bunga sedotan ini pada umumnya dikerjakan di rumah atau tempat kursus kerajinan tangan. Pembuatan bunga sedotan dapat mengurangi sampah, menjaga lingkungan dari pencemaran, dan tentu saja mendatangkan penghasilan. Bunga yang menjadi contoh kerajinan tangan ini, seperti mawar, tulip, anggrek, lili, dan bunga sakura.",
+        question: "Simpulan yang paling tepat berdasarkan cuplikan teks prosedur tersebut adalah....",
+        options: {
+          A: "Kerajinan bunga dari sedotan hanya bisa dibuat di tempat kursus dengan biaya mahal.",
+          B: "Pembuatan bunga dari sedotan membutuhkan bahan yang murah dan mudah didapat, bermanfaat mengurangi sampah lingkungan, serta dapat mendatangkan penghasilan.",
+          C: "Bunga mawar, tulip, dan sakura merupakan bunga asli yang sulit dibudidayakan di rumah.",
+          D: "Sampah sedotan plastik tidak dapat didaur ulang menjadi barang yang bernilai jual."
+        },
+        answer: "B",
+        explanation: "Simpulan merangkum poin penting teks: bahan murah/mudah didapat, mengurangi sampah/menjaga lingkungan, dan bernilai ekonomi."
+      },
+      {
+        id: 46,
+        stimulus: "Untuk membuat satu rangkaian bunga, kamu hanya memerlukan sedikit bahan dengan harga murah dan mudah ditemukan. Bagi yang penasaran ingin membuat kerajinan bunga dari sedotan, kami akan membantu kamu dengan beberapa langkah pembuatan bunga sedotan, seperti berikut.\nPembuatan bunga sedotan ini pada umumnya dikerjakan di rumah atau tempat kursus kerajinan tangan. Pembuatan bunga sedotan dapat mengurangi sampah, menjaga lingkungan dari pencemaran, dan tentu saja mendatangkan penghasilan. Bunga yang menjadi contoh kerajinan tangan ini, seperti mawar, tulip, anggrek, lili, dan bunga sakura.",
+        question: "Dampak positif pembuatan kerajinan bunga sedotan bagi lingkungan berdasarkan cuplikan teks di atas adalah....",
+        options: {
+          A: "meningkatkan jumlah produksi sedotan plastik",
+          B: "mengurangi sampah dan menjaga lingkungan dari pencemaran",
+          C: "menggantikan seluruh tanaman hias hidup di taman kota",
+          D: "mempercepat proses pembusukan limbah organik"
+        },
+        answer: "B",
+        explanation: "Teks secara eksplisit menyebut bahwa pembuatan bunga sedotan dapat mengurangi sampah dan menjaga lingkungan dari pencemaran."
+      },
+      {
+        id: 47,
+        stimulus: "",
+        question: "Kata kerja yang menyatakan perintah, larangan, atau keharusan kepada pembaca untuk melakukan suatu tindakan dalam teks prosedur disebut....",
+        options: {
+          A: "kata kerja pasif",
+          B: "kata kerja imperatif",
+          C: "kata kerja mental",
+          D: "kata kerja relasional"
+        },
+        answer: "B",
+        explanation: "Kata kerja imperatif adalah kata kerja yang digunakan untuk menyatakan perintah, anjuran, atau larangan."
+      },
+      {
+        id: 48,
+        stimulus: "",
+        question: "Manakah di antara kalimat berikut yang menggunakan kata kerja imperatif dengan tepat?",
+        options: {
+          A: "Ibu sedang memotong sayuran di dapur dengan sangat hati-hati.",
+          B: "Adonan kue tersebut sudah mengembang dengan sempurna.",
+          C: "Tuangkan air hangat ke dalam gelas secara perlahan!",
+          D: "Kami akan membuat kerajinan tangan pada hari Sabtu depan."
+        },
+        answer: "C",
+        explanation: "Kalimat 'Tuangkan air hangat ke dalam gelas secara perlahan!' menggunakan verba imperatif 'tuangkan' untuk memberi perintah."
+      },
+      {
+        id: 49,
+        stimulus: "(A) Masukkan daging ayam, makaroni, jamur merang, dan bakso ikan.\n(B) Ambil dua sendok adonan, bentuk bulat memanjang, masukkan ke kocokan telur, kemudian gulingkan ke dalam tepung panir.\n(C) Panaskan minyak goreng, goreng kroket sampai matang, angkat tiriskan.\n(D) Panaskan margarin, tumis bawang bombay sampai layu. Selanjutnya, masukkan wortel dan setengah bagian susu cair lalu masak sampai susu mengental.\n(E) Tambahkan garam, merica, bumbu kaldu, sisa susu, dan maizena cair. Masak sampai semua bahan matang.\n(F) Terakhir, masukkan daun bawang dan seledri, aduk-aduk, angkat, lalu dinginkan.",
+        question: "Urutan kalimat yang paling tepat agar membentuk teks prosedur cara membuat kroket yang padu adalah....",
+        options: {
+          A: "(D) - (A) - (E) - (F) - (B) - (C)",
+          B: "(D) - (E) - (A) - (F) - (B) - (C)",
+          C: "(A) - (D) - (E) - (B) - (F) - (C)",
+          D: "(B) - (C) - (D) - (A) - (E) - (F)"
+        },
+        answer: "A",
+        explanation: "Urutan yang runtut: menumis bumbu & wortel + susu (D), memasukkan isian ayam/makaroni/jamur/bakso (A), membumbui & mengentalkan dengan maizena (E), menambah daun bawang/seledri & mendinginkan (F), membentuk & melapisi telur/panir (B), lalu menggoreng & meniriskan (C)."
+      },
+      {
+        id: 50,
+        stimulus: "(A) Masukkan daging ayam, makaroni, jamur merang, dan bakso ikan.\n(B) Ambil dua sendok adonan, bentuk bulat memanjang, masukkan ke kocokan telur, kemudian gulingkan ke dalam tepung panir.\n(C) Panaskan minyak goreng, goreng kroket sampai matang, angkat tiriskan.\n(D) Panaskan margarin, tumis bawang bombay sampai layu. Selanjutnya, masukkan wortel dan setengah bagian susu cair lalu masak sampai susu mengental.\n(E) Tambahkan garam, merica, bumbu kaldu, sisa susu, dan maizena cair. Masak sampai semua bahan matang.\n(F) Terakhir, masukkan daun bawang dan seledri, aduk-aduk, angkat, lalu dinginkan.",
+        question: "Berdasarkan urutan langkah pembuatan kroket di atas, kegiatan yang dilakukan tepat sebelum menggoreng kroket dalam minyak panas adalah....",
+        options: {
+          A: "menumis bawang bombay dengan margarin hingga layu",
+          B: "mendinginkan adonan bersama daun bawang dan seledri",
+          C: "membentuk adonan bulat memanjang, mencelupkannya ke kocokan telur, dan menggulingkannya ke tepung panir",
+          D: "memasukkan daging ayam, makaroni, jamur merang, dan bakso ikan"
+        },
+        answer: "C",
+        explanation: "Langkah (B) membentuk adonan, mencelupkan ke telur, dan menggulingkan ke tepung panir dilakukan tepat sebelum langkah (C) menggoreng kroket."
+      }
+    ];
+
+    // State aplikasi kuis
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = {}; // { questionId: 'A' | 'B' | 'C' | 'D' }
+    let doubtfulQuestions = {}; // { questionId: boolean }
+    let sessionCount = 0;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let isSubmitted = false;
+    let activeReviewFilter = "all";
+
+    /**
+     * Mengacak array menggunakan algoritma Fisher-Yates shuffle.
+     * Mengembalikan salinan array yang sudah diacak secara acak penuh.
+     */
+    function fisherYatesShuffle(array) {
+      const copy = array.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Memformat detik menjadi format MM:SS.
+     */
+    function formatDuration(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    /**
+     * Memulai atau mereset timer pengerjaan.
+     */
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      elapsedSeconds = 0;
+      document.getElementById("timerDisplay").textContent = formatDuration(elapsedSeconds);
+      timerInterval = setInterval(() => {
+        if (!isSubmitted) {
+          elapsedSeconds += 1;
+          document.getElementById("timerDisplay").textContent = formatDuration(elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    /**
+     * Menampilkan modal kustom (pengganti alert/confirm).
+     */
+    function showModal({ title, message, confirmText = "Ya, Lanjutkan", showCancel = true, onConfirm }) {
+      const modal = document.getElementById("customModal");
+      const titleEl = document.getElementById("modalTitle");
+      const msgEl = document.getElementById("modalMessage");
+      const cancelBtn = document.getElementById("modalCancelBtn");
+      const confirmBtn = document.getElementById("modalConfirmBtn");
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      confirmBtn.textContent = confirmText;
+      cancelBtn.classList.toggle("hidden", !showCancel);
+
+      const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      // Bersihkan event listener lama dengan kloning tombol
+      const newCancel = cancelBtn.cloneNode(true);
+      const newConfirm = confirmBtn.cloneNode(true);
+      cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+      confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
+
+      newCancel.addEventListener("click", closeModal);
+      newConfirm.addEventListener("click", () => {
+        closeModal();
+        if (typeof onConfirm === "function") onConfirm();
+      });
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    /**
+     * Menginisialisasi sesi kuis baru dengan pengacakan penuh 50 soal.
+     */
+    function initQuizSession() {
+      try {
+        sessionCount += 1;
+        shuffledQuestions = fisherYatesShuffle(QUESTION_BANK);
+        currentIndex = 0;
+        userAnswers = {};
+        doubtfulQuestions = {};
+        isSubmitted = false;
+        activeReviewFilter = "all";
+
+        document.getElementById("sessionCounter").textContent = String(sessionCount);
+        const now = new Date();
+        document.getElementById("shuffleTimestamp").textContent =
+          `Diacak: ${now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+
+        document.getElementById("resultSection").classList.add("hidden");
+        document.getElementById("quizWorkspace").classList.remove("hidden");
+
+        startTimer();
+        renderQuestion();
+        renderQuestionNavGrid();
+        updateStats();
+      } catch (err) {
+        showModal({
+          title: "Terjadi Kesalahan",
+          message: `Gagal memuat sesi kuis: ${err.message}`,
+          confirmText: "Tutup",
+          showCancel: false
+        });
+      }
+    }
+
+    /**
+     * Merender soal aktif pada tampilan utama.
+     */
+    function renderQuestion() {
+      const q = shuffledQuestions[currentIndex];
+      if (!q) return;
+
+      const displayNum = currentIndex + 1;
+      document.getElementById("questionNumberBadge").textContent = `Soal ${displayNum} dari ${shuffledQuestions.length}`;
+      document.getElementById("originalRefBadge").textContent = `Bank Soal #${q.id}`;
+
+      // Tampilkan atau sembunyikan kotak stimulus
+      const stimulusBox = document.getElementById("stimulusBox");
+      const stimulusContent = document.getElementById("stimulusContent");
+      if (q.stimulus && q.stimulus.trim() !== "") {
+        stimulusContent.textContent = q.stimulus;
+        stimulusBox.classList.remove("hidden");
+      } else {
+        stimulusContent.textContent = "";
+        stimulusBox.classList.add("hidden");
+      }
+
+      document.getElementById("questionText").textContent = `${displayNum}. ${q.question}`;
+
+      // Status tombol ragu-ragu
+      const isDoubt = Boolean(doubtfulQuestions[q.id]);
+      const doubtBtn = document.getElementById("toggleDoubtBtn");
+      const doubtLabel = document.getElementById("doubtBtnLabel");
+      if (isDoubt) {
+        doubtBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500 bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer shadow-2xs";
+        doubtLabel.textContent = "Ditandai Ragu-ragu";
+      } else {
+        doubtBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold transition cursor-pointer";
+        doubtLabel.textContent = "Tandai Ragu-ragu";
+      }
+
+      // Render opsi A, B, C, D
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+      const selectedOption = userAnswers[q.id];
+
+      ["A", "B", "C", "D"].forEach((letter) => {
+        const isSelected = selectedOption === letter;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 flex items-start gap-3.5 cursor-pointer ${
+          isSelected
+            ? "border-rose-600 bg-rose-50/90 text-slate-900 shadow-2xs"
+            : "border-slate-200 bg-white hover:border-rose-300 hover:bg-slate-50 text-slate-700"
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0 ${
+            isSelected
+              ? "bg-rose-700 text-white"
+              : "bg-slate-100 text-slate-700 border border-slate-300"
+          }">
+            ${letter}
+          </span>
+          <span class="text-sm sm:text-base leading-relaxed pt-0.5">${q.options[letter]}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          userAnswers[q.id] = letter;
+          renderQuestion();
+          renderQuestionNavGrid();
+          updateStats();
+        });
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Status tombol Sebelumnya & Berikutnya
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      document.getElementById("nextBtn").disabled = currentIndex === shuffledQuestions.length - 1;
+    }
+
+    /**
+     * Merender panel nomor soal 1 sampai 50.
+     */
+    function renderQuestionNavGrid() {
+      const grid = document.getElementById("questionNavGrid");
+      grid.innerHTML = "";
+
+      shuffledQuestions.forEach((q, idx) => {
+        const displayNum = idx + 1;
+        const isCurrent = idx === currentIndex;
+        const isAnswered = Boolean(userAnswers[q.id]);
+        const isDoubt = Boolean(doubtfulQuestions[q.id]);
+
+        let pillClasses = "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+        if (isCurrent) {
+          pillClasses = "bg-rose-700 text-white border-rose-800 ring-2 ring-rose-300 font-extrabold";
+        } else if (isDoubt) {
+          pillClasses = "bg-amber-400 text-slate-950 border-amber-500 font-bold";
+        } else if (isAnswered) {
+          pillClasses = "bg-emerald-600 text-white border-emerald-700 font-bold";
+        }
+
+        const pillBtn = document.createElement("button");
+        pillBtn.type = "button";
+        pillBtn.className = `nav-pill h-10 rounded-xl border text-xs sm:text-sm flex items-center justify-center cursor-pointer ${pillClasses}`;
+        pillBtn.textContent = String(displayNum);
+        pillBtn.title = `Soal ${displayNum}`;
+
+        pillBtn.addEventListener("click", () => {
+          currentIndex = idx;
+          renderQuestion();
+          renderQuestionNavGrid();
+        });
+
+        grid.appendChild(pillBtn);
+      });
+    }
+
+    /**
+     * Memperbarui jumlah soal terjawab dan ragu-ragu.
+     */
+    function updateStats() {
+      const answered = Object.keys(userAnswers).length;
+      const doubt = Object.values(doubtfulQuestions).filter(Boolean).length;
+      document.getElementById("answeredCount").textContent = String(answered);
+      document.getElementById("doubtCount").textContent = String(doubt);
+    }
+
+    /**
+     * Meminta konfirmasi sebelum mengakhiri kuis dan menghitung nilai.
+     */
+    function handleFinishQuiz() {
+      const answered = Object.keys(userAnswers).length;
+      const unanswered = shuffledQuestions.length - answered;
+      const msg = unanswered > 0
+        ? `Masih ada ${unanswered} soal yang belum dijawab. Apakah Anda yakin ingin menyelesaikan kuis dan melihat nilai sekarang?`
+        : "Semua 50 soal telah terjawab. Apakah Anda yakin ingin menyelesaikan kuis dan melihat nilai?";
+
+      showModal({
+        title: "Selesaikan Kuis?",
+        message: msg,
+        confirmText: "Ya, Lihat Nilai",
+        showCancel: true,
+        onConfirm: evaluateAndShowResults
+      });
+    }
+
+    /**
+     * Menghitung nilai (0-100) dan menampilkan rekap serta pembahasan.
+     */
+    function evaluateAndShowResults() {
+      isSubmitted = true;
+      if (timerInterval) clearInterval(timerInterval);
+
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      shuffledQuestions.forEach((q) => {
+        const picked = userAnswers[q.id];
+        if (!picked) {
+          unanswered += 1;
+        } else if (picked === q.answer) {
+          correct += 1;
+        } else {
+          wrong += 1;
+        }
+      });
+
+      const score = Math.round((correct / shuffledQuestions.length) * 100);
+
+      const nameVal = document.getElementById("studentName").value.trim() || "Siswa";
+      const numVal = document.getElementById("studentNumber").value.trim() || "-";
+
+      document.getElementById("summaryName").textContent = nameVal;
+      document.getElementById("summaryNumber").textContent = numVal;
+      document.getElementById("summaryDuration").textContent = formatDuration(elapsedSeconds);
+
+      document.getElementById("finalScoreDisplay").textContent = String(score);
+      document.getElementById("correctCountDisplay").textContent = String(correct);
+      document.getElementById("wrongCountDisplay").textContent = String(wrong);
+      document.getElementById("unansweredCountDisplay").textContent = String(unanswered);
+
+      document.getElementById("quizWorkspace").classList.add("hidden");
+      document.getElementById("resultSection").classList.remove("hidden");
+
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Merender daftar pembahasan seluruh 50 soal sesuai urutan sesi aktif dan filter.
+     */
+    function renderReviewList() {
+      const container = document.getElementById("reviewListContainer");
+      container.innerHTML = "";
+
+      // Perbarui gaya tombol filter
+      document.querySelectorAll(".filter-review-btn").forEach((btn) => {
+        const isActive = btn.dataset.filter === activeReviewFilter;
+        btn.className = isActive
+          ? "filter-review-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+          : "filter-review-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer";
+      });
+
+      let renderedCount = 0;
+
+      shuffledQuestions.forEach((q, idx) => {
+        const displayNum = idx + 1;
+        const picked = userAnswers[q.id] || null;
+        const isCorrect = picked === q.answer;
+
+        if (activeReviewFilter === "correct" && !isCorrect) return;
+        if (activeReviewFilter === "wrong" && isCorrect) return;
+
+        renderedCount += 1;
+
+        let statusBadge = "";
+        let cardBorder = "border-red-200 bg-red-50/20";
+        if (isCorrect) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Benar</span>`;
+          cardBorder = "border-emerald-200 bg-emerald-50/20";
+        } else if (!picked) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-700">Tidak Dijawab</span>`;
+          cardBorder = "border-slate-200 bg-slate-50/40";
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-800 border border-red-200">Salah</span>`;
+        }
+
+        const item = document.createElement("div");
+        item.className = `rounded-2xl border ${cardBorder} p-4 sm:p-5 space-y-3`;
+
+        const stimulusHtml = q.stimulus
+          ? `<div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-600 whitespace-pre-line">${q.stimulus}</div>`
+          : "";
+
+        const optionsHtml = ["A", "B", "C", "D"]
+          .map((opt) => {
+            const isKey = opt === q.answer;
+            const isUserPick = opt === picked;
+            let rowClass = "bg-white border-slate-200 text-slate-700";
+            let tag = "";
+
+            if (isKey) {
+              rowClass = "bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold";
+              tag = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Kunci Jawaban</span>`;
+            } else if (isUserPick && !isKey) {
+              rowClass = "bg-red-50 border-red-300 text-red-900";
+              tag = `<span class="ml-auto text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-md">Jawaban Anda</span>`;
+            }
+
+            return `
+              <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs sm:text-sm ${rowClass}">
+                <span class="font-extrabold">${opt}.</span>
+                <span>${q.options[opt]}</span>
+                ${tag}
+              </div>
+            `;
+          })
+          .join("");
+
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm sm:text-base text-slate-900">Soal ${displayNum}</span>
+              <span class="text-xs text-slate-400">(Bank #${q.id})</span>
+            </div>
+            ${statusBadge}
+          </div>
+          ${stimulusHtml}
+          <p class="font-semibold text-sm sm:text-base text-slate-900">${q.question}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optionsHtml}</div>
+          <div class="pt-2 border-t border-slate-200/80 text-xs sm:text-sm text-slate-700">
+            <strong class="text-rose-800">Pembahasan:</strong> ${q.explanation}
+          </div>
+        `;
+
+        container.appendChild(item);
+      });
+
+      if (renderedCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-sm text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
+            Tidak ada soal yang sesuai dengan filter yang dipilih.
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * Mendaftarkan seluruh event listener utama aplikasi.
+     */
+    function bindEvents() {
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        if (currentIndex > 0) {
+          currentIndex -= 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        if (currentIndex < shuffledQuestions.length - 1) {
+          currentIndex += 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        }
+      });
+
+      document.getElementById("clearAnswerBtn").addEventListener("click", () => {
+        const q = shuffledQuestions[currentIndex];
+        if (q && userAnswers[q.id]) {
+          delete userAnswers[q.id];
+          renderQuestion();
+          renderQuestionNavGrid();
+          updateStats();
+        }
+      });
+
+      document.getElementById("toggleDoubtBtn").addEventListener("click", () => {
+        const q = shuffledQuestions[currentIndex];
+        if (!q) return;
+        doubtfulQuestions[q.id] = !doubtfulQuestions[q.id];
+        renderQuestion();
+        renderQuestionNavGrid();
+        updateStats();
+      });
+
+      const confirmNewSession = () => {
+        showModal({
+          title: "Acak Ulang Sesi Baru?",
+          message: "Seluruh 50 soal akan diacak ulang dari awal dan jawaban pada sesi ini akan direset. Lanjutkan?",
+          confirmText: "Ya, Acak Ulang",
+          showCancel: true,
+          onConfirm: initQuizSession
+        });
+      };
+
+      document.getElementById("reshuffleBtn").addEventListener("click", confirmNewSession);
+      document.getElementById("newSessionFromResultBtn").addEventListener("click", initQuizSession);
+
+      document.getElementById("finishTopBtn").addEventListener("click", handleFinishQuiz);
+      document.getElementById("finishSideBtn").addEventListener("click", handleFinishQuiz);
+
+      document.getElementById("backToReviewBtn").addEventListener("click", () => {
+        isSubmitted = false;
+        document.getElementById("resultSection").classList.add("hidden");
+        document.getElementById("quizWorkspace").classList.remove("hidden");
+        renderQuestion();
+        renderQuestionNavGrid();
+      });
+
+      document.querySelectorAll(".filter-review-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeReviewFilter = btn.dataset.filter;
+          renderReviewList();
+        });
+      });
+
+      // Dukungan navigasi keyboard panah kiri/kanan saat di mode kuis
+      document.addEventListener("keydown", (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+        if (document.getElementById("quizWorkspace").classList.contains("hidden")) return;
+
+        if (e.key === "ArrowLeft" && currentIndex > 0) {
+          currentIndex -= 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        } else if (e.key === "ArrowRight" && currentIndex < shuffledQuestions.length - 1) {
+          currentIndex += 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        }
+      });
+    }
+
+    // Mengacak otomatis seluruh 50 soal setiap kali halaman dibuka atau dimuat ulang
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      initQuizSession();
+    });
+  </script>
+</body>
+</html>
